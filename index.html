@@ -252,6 +252,75 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  /* ---------- Builder ---------- */
+  .genchips{display:flex;flex-wrap:wrap;gap:8px}
+  .genchips button{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:8px 14px; cursor:pointer;
+    font-family:'Archivo',sans-serif; font-weight:700; font-size:13px;
+  }
+  .genchips button.on{background:var(--steel);border-color:var(--steel);color:#fff}
+  .genchips.multi button{display:inline-flex;align-items:center;gap:8px}
+  .genchips.multi button .cb{
+    width:16px;height:16px;flex:0 0 16px;border-radius:4px;
+    border:2px solid var(--muted); background:var(--card); position:relative;
+  }
+  .genchips.multi button.on .cb{background:#fff;border-color:#fff}
+  .genchips.multi button.on .cb::after{
+    content:""; position:absolute; left:4px; top:1px; width:4px; height:8px;
+    border:solid var(--steel); border-width:0 2px 2px 0; transform:rotate(40deg);
+  }
+  .switch{display:flex;align-items:center;gap:10px;margin:12px 0 0;cursor:pointer;font-size:14px;line-height:1.35}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .switch .cb{
+    width:20px;height:20px;flex:0 0 20px;border-radius:6px;
+    border:2px solid var(--muted); background:var(--card); position:relative;
+  }
+  .switch input:checked + .cb{background:var(--accent);border-color:var(--accent)}
+  .switch input:checked + .cb::after{
+    content:""; position:absolute; left:5px; top:1px; width:6px; height:11px;
+    border:solid #fff; border-width:0 2px 2px 0; transform:rotate(40deg);
+  }
+  .plan-head{
+    display:flex; align-items:center; gap:12px; padding:20px 20px 4px;
+  }
+  .plan-head h2{font-family:'Archivo',sans-serif;font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:-.02em;margin:0}
+  .plan-head .re{
+    margin-left:auto; background:var(--ink); color:var(--paper); border:0; cursor:pointer;
+    font-family:'Archivo',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em;
+    text-transform:uppercase; padding:9px 14px; border-radius:9px;
+  }
+  .plan-head .cp{
+    background:var(--card); color:var(--ink); border:1px solid var(--line); cursor:pointer;
+    font-family:'Archivo',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em;
+    text-transform:uppercase; padding:9px 14px; border-radius:9px;
+  }
+  .round{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    margin:10px 16px; padding:12px 14px; box-shadow:var(--shadow);
+  }
+  .round.core{border-color:var(--accent)}
+  .round .rhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .round .snum{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px;
+    background:var(--ink); color:var(--paper); border-radius:6px; padding:3px 8px;
+  }
+  .round.core .snum{background:var(--accent)}
+  .round .kind{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .round .ss{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-left:auto}
+  .slot{
+    display:flex; align-items:center; gap:12px; padding:9px 4px; cursor:pointer;
+    border-top:1px solid var(--line);
+  }
+  .slot:first-of-type{border-top:0}
+  .slot .lab{
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px;
+    color:var(--accent); width:16px; flex:0 0 16px;
+  }
+  .slot .nm{font-family:'Archivo',sans-serif;font-weight:700;font-size:16px;flex:1}
+  .slot .rp{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;color:var(--steel)}
+  .slot .flag{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 6px}
+
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -262,7 +331,6 @@
       <h1>Rack<span class="dot">·</span>work</h1>
       <span class="tag">v1 · local</span>
     </div>
-    <div class="subline" id="subline">Loading rack…</div>
   </header>
 
   <main>
@@ -299,6 +367,74 @@
       </div>
       <div class="log-list" id="logList"></div>
     </section>
+
+    <!-- BUILD -->
+    <section class="view" id="view-build">
+      <div class="panel">
+        <h3>Workout builder</h3>
+        <p class="hint">Set your structure, hit generate, take it to the gym.</p>
+
+        <div class="field">
+          <label>Style</label>
+          <div class="genchips" id="genStyle">
+            <button data-style="superset">Superset days</button>
+            <button data-style="complex">Complex / chipper</button>
+            <button data-style="interval">Timed intervals</button>
+          </div>
+          <p class="hint" id="styleHint" style="margin-top:8px"></p>
+        </div>
+
+        <!-- SUPERSET config -->
+        <div id="cfgSuperset">
+          <div class="row3">
+            <div class="field"><label>Total sets</label><input id="genTotal" type="number" inputmode="numeric" value="10" min="1" max="30"></div>
+            <div class="field"><label>Core finish</label><input id="genCore" type="number" inputmode="numeric" value="3" min="0" max="12"></div>
+            <div class="field"><label>Per set</label><input id="genPer" type="number" inputmode="numeric" value="2" min="1" max="3"></div>
+          </div>
+          <div class="field">
+            <label>Main focus</label>
+            <div class="genchips multi" id="genCats"></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="genPair" checked><span class="cb"></span><span>Pair legs + upper in each superset</span></label>
+          <label class="switch"><input type="checkbox" id="genTGU" checked><span class="cb"></span><span>Always include Turkish Get-Up in the finisher</span></label>
+        </div>
+
+        <!-- COMPLEX config: e.g. 5 swings, 5 snatches, 5 presses, 5 squats — rest, repeat -->
+        <div id="cfgComplex" style="display:none">
+          <div class="field">
+            <label>Quick picks</label>
+            <div class="genchips" id="genComplexPresets"></div>
+            <p class="hint" id="presetHint" style="margin-top:8px"></p>
+          </div>
+          <div class="field">
+            <label>Movements (tap to include, in the order you'll do them)</label>
+            <div class="genchips multi" id="genComplexEx"></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label>Reps each</label><input id="genComplexReps" type="number" inputmode="numeric" value="5" min="1" max="30"></div>
+            <div class="field"><label>Rounds</label><input id="genComplexRounds" type="number" inputmode="numeric" value="5" min="1" max="20"></div>
+          </div>
+        </div>
+
+
+        <!-- INTERVAL config: e.g. Work 45s / Rest 15s x10 rounds, rotating exercises -->
+        <div id="cfgInterval" style="display:none">
+          <div class="row3">
+            <div class="field"><label>Work (sec)</label><input id="genIntWork" type="number" inputmode="numeric" value="45" min="5" max="600"></div>
+            <div class="field"><label>Rest (sec)</label><input id="genIntRest" type="number" inputmode="numeric" value="15" min="0" max="300"></div>
+            <div class="field"><label>Rounds</label><input id="genIntRounds" type="number" inputmode="numeric" value="10" min="1" max="40"></div>
+          </div>
+          <div class="field">
+            <label>Draw from</label>
+            <div class="genchips multi" id="genIntCats"></div>
+          </div>
+        </div>
+
+        <button class="btn btn-accent btn-block" id="genGo" style="margin-top:14px">Generate workout</button>
+      </div>
+      <div id="planWrap"></div>
+    </section>
+
   </main>
 </div>
 
@@ -358,102 +494,135 @@
      source : (optional) {name, url} reference link — swap in your sites
 --------------------------------------------------------------------------*/
 const WORKOUTS = {
-  Arms: [
-    { name:"Dumbbell Bicep Curl", sets:3, reps:"10–12", rest:"60s",
-      steps:["Stand tall, a dumbbell in each hand, arms at your sides, palms forward.",
-             "Curl the weights up by bending only at the elbow — keep upper arms still.",
-             "Squeeze at the top, then lower slowly under control.","Don't swing your torso to cheat the weight up."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Tricep Dip", sets:3, reps:"10–15", rest:"60s",
-      steps:["Grip a bench or sturdy chair behind you, legs out front.",
-             "Lower your body by bending the elbows to about 90°.",
-             "Keep elbows tracking back, not flaring out.","Press back up to straight arms."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Hammer Curl", sets:3, reps:"12", rest:"60s",
-      steps:["Hold dumbbells with palms facing each other (neutral grip).",
-             "Curl up keeping that neutral grip the whole way.","Lower slowly — this hits the forearm and outer bicep."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
+  Power: [
+    { name:"Kettlebell Swing", sets:4, reps:"15–20", rest:"60s",
+      steps:["Stand with the bell a foot in front of you, hinge and hike it back between your legs.",
+             "Snap your hips forward hard — the bell floats up to chest height on momentum, not arm lift.",
+             "Let it fall back, catching it with a hip hinge, and repeat in a smooth pendulum.",
+             "Keep your back flat and shoulders packed the whole time."],
+      image:"", video:"https://youtube.com/shorts/8z-eMpNEdUQ", source:{name:"Add your source site", url:"#"} },
+    { name:"Clean", sets:3, reps:"8–10 / side", rest:"60s",
+      steps:["Start like a one-arm swing from the hike position.",
+             "As the bell rises, pull your elbow in and guide it around the wrist — 'tame the arc,' don't let it bang.",
+             "Catch it softly in the rack position: fist at your chest, elbow tight to your ribs.",
+             "Lower back down along the same path into the next rep."],
+      image:"", video:"https://youtube.com/shorts/xW3FwDQ59ms", source:{name:"Add your source site", url:"#"} },
+    { name:"Snatch", sets:3, reps:"6–8 / side", rest:"75s",
+      steps:["Begin with a strong one-arm swing to build speed.",
+             "As the bell passes chest height, punch your hand straight up toward the ceiling.",
+             "Finish locked out overhead in one motion — bell settled on the back of the wrist, arm straight.",
+             "Guide it back down into a swing to start the next rep. Advanced move — build up slowly."],
+      image:"", video:"https://youtu.be/Pm-b2XFeABA", source:{name:"Add your source site", url:"#"} },
+    { name:"High Pull", sets:3, reps:"12–15 / side", rest:"60s",
+      steps:["Start with a strong one-arm swing to build momentum.",
+             "As the bell rises to chest height, drive your elbow up and back, keeping the bell close to your torso.",
+             "Lead with the elbow, not the hand — think 'elbow to the sky.'",
+             "Let it fall back into the next swing and repeat."],
+      image:"", video:"https://youtube.com/shorts/C7xDz_4_-N8", source:{name:"Add your source site", url:"#"} },
   ],
-  Legs: [
-    { name:"Back Squat", sets:4, reps:"8–12", rest:"90s",
-      steps:["Bar on upper back, feet shoulder-width, toes slightly out.",
-             "Brace your core, sit back and down like into a chair.",
-             "Drive knees out, keep chest up.","Go to at least parallel, then stand up powerfully."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Walking Lunge", sets:3, reps:"10 / leg", rest:"60s",
-      steps:["Step forward into a lunge, both knees ~90°.",
-             "Keep the front knee over the ankle, not past the toes.","Push off the front foot into the next step."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Calf Raise", sets:4, reps:"15–20", rest:"45s",
-      steps:["Stand with the balls of your feet on an edge or the floor.",
-             "Rise up onto your toes as high as you can.","Pause, then lower slowly below level for a full stretch."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
+  Pull: [
+    { name:"Single Arm Row", sets:3, reps:"8–10 / side", rest:"60s",
+      steps:["Set a kettlebell (or one in each hand) between your feet and hinge over with a flat back, knees soft.",
+             "Grab the bell and brace your core — this is your gorilla-row stance.",
+             "Row one bell up to your hip, driving the elbow straight back, keeping the other hand planted for support.",
+             "Lower under control and row the other side, keeping your torso still — don't twist or yank."],
+      image:"", video:"https://youtube.com/shorts/cURnLRn27jA", source:{name:"Add your source site", url:"#"} },
   ],
-  Chest: [
-    { name:"Push-Up", sets:3, reps:"12–20", rest:"60s",
-      steps:["Hands slightly wider than shoulders, body in a straight line.",
-             "Lower until your chest is just above the floor.","Keep elbows ~45° from your body.","Press back up, squeezing the chest."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Bench Press", sets:4, reps:"8–10", rest:"90s",
-      steps:["Lie flat, grip slightly wider than shoulders.",
-             "Lower the bar to mid-chest with control.","Keep wrists stacked over elbows.","Press up to lockout — use a spotter."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Chest Fly", sets:3, reps:"12", rest:"60s",
-      steps:["Dumbbells above your chest, slight bend in the elbows.",
-             "Open your arms wide in an arc until you feel a stretch.","Bring them back together over your chest — hug motion."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
+  "Lower Body": [
+    { name:"Goblet Squat", sets:3, reps:"10–12", rest:"60s",
+      steps:["Hold the bell by the horns against your chest, elbows down.",
+             "Squat straight down, driving your knees out and keeping your chest tall.",
+             "Let your elbows track inside your knees at the bottom.",
+             "Push through your whole foot to stand back up."],
+      image:"", video:"https://youtube.com/shorts/Fgyry0G9IfY", source:{name:"Add your source site", url:"#"} },
+    { name:"Lunge", sets:3, reps:"8–10 / leg", rest:"60s",
+      steps:["Hold the bell in the rack (one side) or as a goblet at your chest.",
+             "Step back into a lunge until your back knee lightly taps the floor.",
+             "Keep your front shin vertical and torso upright.",
+             "Drive through the front foot to return, then switch legs."],
+      image:"", video:"https://youtube.com/shorts/uEnyqgbDyI0", source:{name:"Add your source site", url:"#"} },
+    { name:"Side Lunge", sets:3, reps:"8–10 / side", rest:"60s",
+      steps:["Hold the bell as a goblet at your chest, feet wider than shoulders.",
+             "Shift your weight to one side and sit your hip back into that knee.",
+             "Keep the other leg straight and both feet flat.",
+             "Push back to center and repeat to the other side."],
+      image:"", video:"https://youtube.com/shorts/HHYjDD5TOxc", source:{name:"Add your source site", url:"#"} },
+    { name:"Deadlift", sets:3, reps:"10", rest:"75s",
+      steps:["Stand with the bell between your feet, hinge at the hips and grab the handle with a flat back.",
+             "Keep the bell close to your shins as you stand, driving through your heels.",
+             "Squeeze your glutes at the top — don't lean back or overextend.",
+             "Hinge back down under control, keeping the bar path close to your body."],
+      image:"", video:"https://youtube.com/shorts/I7q_EPywprs", source:{name:"Add your source site", url:"#"} },
+    { name:"Front Rack Squat", sets:3, reps:"10", rest:"75s",
+      steps:["Hold the bell(s) in the rack position at your shoulders, elbows tucked in.",
+             "Brace hard and squat down, keeping your torso upright under the load.",
+             "Sit back and down, knees tracking over your toes.",
+             "Drive through your whole foot to stand, keeping the rack position tight the whole rep."],
+      image:"", video:"https://youtube.com/shorts/rp-PBpxJpmU", source:{name:"Add your source site", url:"#"} },
   ],
-  Back: [
-    { name:"Pull-Up", sets:3, reps:"6–10", rest:"90s",
-      steps:["Hang from a bar, hands just wider than shoulders.",
-             "Pull your chest toward the bar, driving elbows down.","Chin over the bar, then lower slowly to a full hang."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Bent-Over Row", sets:4, reps:"8–12", rest:"75s",
-      steps:["Hinge at the hips, back flat, weight hanging down.",
-             "Row the weight to your lower ribs, elbows close.","Squeeze the shoulder blades, then lower under control."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Lat Pulldown", sets:3, reps:"10–12", rest:"60s",
-      steps:["Grip the bar wide, sit with thighs anchored.",
-             "Pull the bar to your upper chest, chest proud.","Control it back up to a full stretch."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
+  Press: [
+    { name:"Overhead Press", sets:3, reps:"6–10 / side", rest:"60s",
+      steps:["Start with the bell in the rack position at your shoulder.",
+             "Brace your core and press straight up until your arm locks out overhead.",
+             "Keep your ribs down — don't lean back to muscle it up.",
+             "Lower under control back to the rack."],
+      image:"", video:"https://youtube.com/shorts/xW3FwDQ59ms", source:{name:"Add your source site", url:"#"} },
+    { name:"Thruster", sets:3, reps:"8–10", rest:"60s",
+      steps:["Hold the bell in the rack (or goblet) and drop into a front squat.",
+             "As you stand up explosively, use that drive to press the bell overhead.",
+             "It's one fluid motion: squat, then let the leg drive launch the press.",
+             "Return to the rack and go straight into the next squat."],
+      image:"", video:"https://youtube.com/shorts/Id0Qefh4AHc", source:{name:"Add your source site", url:"#"} },
   ],
-  Shoulders: [
-    { name:"Overhead Press", sets:4, reps:"8–10", rest:"90s",
-      steps:["Weights at shoulder height, core braced.",
-             "Press straight overhead until arms lock out.","Don't lean back — keep ribs down.","Lower to shoulders with control."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Lateral Raise", sets:3, reps:"12–15", rest:"45s",
-      steps:["Light dumbbells at your sides, slight elbow bend.",
-             "Raise out to the sides to shoulder height — like pouring water.","Lower slowly. Lighter weight, strict form."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-  ],
-  Abs: [
-    { name:"Plank", sets:3, reps:"30–60 sec", rest:"45s",
-      steps:["Forearms down, body in one straight line.",
-             "Squeeze glutes and brace your abs.","Don't let your hips sag or pike up.","Breathe steadily and hold."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Bicycle Crunch", sets:3, reps:"20", rest:"45s",
-      steps:["On your back, hands by your ears, legs up.",
-             "Bring opposite elbow toward opposite knee.","Extend the other leg out.","Alternate in a slow, controlled pedal."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Hanging Leg Raise", sets:3, reps:"12", rest:"60s",
-      steps:["Hang from a bar, shoulders active.",
-             "Raise your legs until thighs are parallel (or higher).","Lower slowly — no swinging."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-  ],
-  Cardio: [
-    { name:"Steady Run", sets:"", reps:"20–30 min", rest:"—",
-      steps:["Start with a 3–5 min easy jog to warm up.",
-             "Settle into a pace you could hold a short conversation at.","Keep it relaxed — build time before speed."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Jump Rope", sets:5, reps:"2 min", rest:"60s",
-      steps:["Small, quick jumps off the balls of your feet.",
-             "Turn the rope with the wrists, not big arm swings.","Work in rounds; rest between."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
-    { name:"Row Erg", sets:"", reps:"15–20 min", rest:"—",
-      steps:["Drive with the legs first, then lean back, then pull arms.",
-             "Reverse the order on the recovery: arms, body, legs.","Aim for smooth, even strokes."],
-      image:"", ig:"", source:{name:"Add your source site", url:"#"} },
+  Core: [
+    { name:"Turkish Stand Up", sets:3, reps:"3–5 / side", rest:"75s",
+      steps:["Lie on your back, press the bell straight up with one arm and keep it locked out the whole time.",
+             "Roll onto your forearm, then your hand, and bridge your hips up.",
+             "Sweep your leg back into a kneeling lunge, then stand tall — eyes on the bell.",
+             "Reverse every step to get back down. Slow and deliberate beats fast."],
+      image:"", video:"https://youtube.com/shorts/XVEMTDlNLyU", source:{name:"Add your source site", url:"#"} },
+    { name:"March Hold", sets:3, reps:"30–45 sec", rest:"45s",
+      steps:["Hold the bell in the rack or locked out overhead on one side.",
+             "Brace your core hard so you don't lean toward the weight.",
+             "March in place, driving each knee up to hip height, slow and controlled.",
+             "Keep your torso stacked and steady the entire hold."],
+      image:"", video:"https://youtu.be/edIzJHViuO0", source:{name:"Add your source site", url:"#"} },
+    { name:"Russian Twist", sets:3, reps:"20 (10 / side)", rest:"45s",
+      steps:["Sit down, lean your torso back to about 45°, and hold the bell at your chest.",
+             "Lift your feet if you want more challenge, or keep heels down to start.",
+             "Rotate your torso to tap the bell toward the floor on one side.",
+             "Rotate to the other side — control the twist, don't fling it."],
+      image:"", video:"https://youtube.com/shorts/rTTBzWIsUIM", source:{name:"Add your source site", url:"#"} },
+    { name:"Around the Body", sets:3, reps:"30 sec / way", rest:"45s–1 min",
+      steps:["Stand with your feet hip-width apart for balance and support.",
+             "Keep your core tight and rigid so there are no wobbly hips.",
+             "Move the kettlebell smoothly and fluidly around your body, handing it off between your hands behind your back.",
+             "Go 30 seconds one way, then reverse direction for the next 30."],
+      image:"", video:"https://youtube.com/shorts/k3elhfyMI4k", source:{name:"Add your source site", url:"#"} },
+    { name:"Halo", sets:3, reps:"8 / direction", rest:"45s",
+      steps:["Hold the bell upside-down by the horns at chest height.",
+             "Guide it around your head in a circle, staying close to your skull.",
+             "Keep your ribs down and core braced — don't arch as it passes behind your head.",
+             "Complete your reps one direction, then reverse."],
+      image:"", video:"https://youtube.com/shorts/7oPYzH80bM4", source:{name:"Add your source site", url:"#"} },
+    { name:"Farmer's Carry", sets:3, reps:"30 sec", rest:"45s",
+      steps:["Pick up a heavy bell in each hand (or one, held at your side).",
+             "Stand tall, shoulders back, core braced — don't let the weight pull you to one side.",
+             "Walk with short, controlled steps, keeping your torso stacked over your hips.",
+             "Set the bells down with control, not a drop."],
+      image:"", video:"https://youtube.com/shorts/1uOs1hP3u4A", source:{name:"Add your source site", url:"#"} },
+    { name:"Windmill", sets:3, reps:"6 / side", rest:"60s",
+      steps:["Press a bell overhead on one side and lock it out — that arm stays vertical the whole set.",
+             "Turn your feet slightly away from the loaded side.",
+             "Hinge sideways at the hips, reaching your free hand down toward your foot while your eyes track the bell overhead.",
+             "Reverse the hinge to stand back up, keeping the overhead arm locked the entire time."],
+      image:"", video:"https://youtube.com/shorts/ujf4VuiOwsQ", source:{name:"Add your source site", url:"#"} },
+    { name:"Plank Hold", sets:3, reps:"30 sec", rest:"45s",
+      steps:["Forearms on the floor, elbows under shoulders, body in one straight line.",
+             "Squeeze your glutes and brace your core — don't let your hips sag or pike up.",
+             "Keep your neck neutral, eyes toward the floor.",
+             "Breathe steadily and hold the position."],
+      image:"", video:"https://youtube.com/shorts/dHaKSFqwwME", source:{name:"Add your source site", url:"#"} },
   ],
 };
 
@@ -472,15 +641,18 @@ const exId = (cat, name) => cat + "::" + name;
 /* merge template media with any user-pasted media */
 function mediaFor(cat, ex){
   const saved = MEDIA[exId(cat, ex.name)] || {};
-  return { image: saved.image || ex.image || "", ig: saved.ig || ex.ig || "" };
+  return { image: saved.image || ex.image || "", video: saved.video || ex.video || "" };
 }
 
-/* Instagram URL -> embeddable iframe src */
-function igEmbedSrc(url){
+/* Any supported video URL -> { type, src } for an <iframe>.
+   YouTube (incl. Shorts) plays inline; Instagram shows a tap-to-watch card. */
+function videoEmbed(url){
   if(!url) return null;
-  const m = url.match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
-  if(!m) return null;
-  return `https://www.instagram.com/p/${m[1]}/embed`;
+  const yt = url.match(/(?:youtube\.com\/(?:shorts\/|embed\/|live\/|v\/|watch\?v=)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  if(yt) return { type:"youtube", src:`https://www.youtube.com/embed/${yt[1]}?rel=0&playsinline=1` };
+  const ig = url.match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
+  if(ig) return { type:"instagram", src:`https://www.instagram.com/p/${ig[1]}/embed` };
+  return null;
 }
 
 /* ---- 3. BROWSE VIEW -------------------------------------------------- */
@@ -506,7 +678,8 @@ function renderCards(){
   wrap.innerHTML = "";
   list.forEach((ex, i)=>{
     const m = mediaFor(currentCat, ex);
-    const hasMedia = !!(m.ig || m.image);
+    const emb = videoEmbed(m.video);
+    const flag = emb ? (emb.type==="youtube" ? "Video" : "Reel") : (m.image ? "Photo" : "");
     const specReps = ex.sets ? `${ex.reps}` : ex.reps;
     const setsCell = ex.sets ? `<div class="cell"><div class="k">Sets</div><div class="v">${ex.sets}</div></div>` : "";
     const repsLabel = ex.sets ? "Reps" : "Dose";
@@ -520,7 +693,7 @@ function renderCards(){
         <div class="cell"><div class="k">${repsLabel}</div><div class="v">${specReps}</div></div>
         <div class="cell"><div class="k">Rest</div><div class="v">${ex.rest}</div></div>
       </div>
-      ${hasMedia ? `<div class="media-flag"><span class="d"></span>${m.ig?"Reel":"Photo"}</div>`:""}
+      ${flag ? `<div class="media-flag"><span class="d"></span>${flag}</div>`:""}
       <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
     `;
     card.onclick = ()=> openSheet(currentCat, ex);
@@ -568,10 +741,15 @@ function openSheet(cat, ex){
 function renderMedia(){
   const box = document.getElementById("dMedia");
   const m = mediaFor(sheetCat, sheetEx);
-  const igSrc = igEmbedSrc(m.ig);
-  if(igSrc){
-    box.innerHTML = `<div class="media-frame"><iframe src="${igSrc}" allowtransparency="true" allowfullscreen scrolling="no"></iframe></div>
-      <button class="btn btn-ghost btn-block" style="margin-top:10px" id="mClear">Remove demo</button>`;
+  const emb = videoEmbed(m.video);
+  if(emb){
+    const isYT = emb.type === "youtube";
+    const attrs = isYT
+      ? 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen'
+      : 'allowtransparency="true" allowfullscreen scrolling="no"';
+    box.innerHTML = `<div class="media-frame"><iframe src="${emb.src}" ${attrs}></iframe></div>
+      <a class="ref" href="${m.video}" target="_blank" rel="noopener">▶ Won't play here? Open on ${isYT?"YouTube":"Instagram"} ↗</a>
+      <button class="btn btn-ghost btn-block" style="margin-top:10px" id="mClear">Remove ${isYT?"video":"reel"}</button>`;
     document.getElementById("mClear").onclick = clearMedia;
   } else if(m.image){
     box.innerHTML = `<div class="media-frame"><img src="${m.image}" alt="${sheetEx.name} demonstration"></div>
@@ -581,10 +759,10 @@ function renderMedia(){
     box.innerHTML = `
       <div class="media-empty">
         <div class="big">No demo yet</div>
-        Paste an Instagram reel/post link or an image URL to attach one. It saves on this device.
+        Paste a YouTube, Instagram, or image link to attach one. It saves on this device.
       </div>
       <div class="paste-row">
-        <input id="mInput" type="url" placeholder="Paste Instagram or image link…">
+        <input id="mInput" type="url" placeholder="Paste YouTube, Instagram, or image link…">
         <button class="btn btn-accent" id="mAdd" style="padding:12px 16px">Add</button>
       </div>`;
     document.getElementById("mAdd").onclick = ()=>{
@@ -592,7 +770,7 @@ function renderMedia(){
       if(!val) return;
       const id = exId(sheetCat, sheetEx.name);
       MEDIA[id] = MEDIA[id] || {};
-      if(/instagram\.com/.test(val)) MEDIA[id].ig = val;
+      if(videoEmbed(val)) MEDIA[id].video = val;
       else MEDIA[id].image = val;
       LS.set(K_MEDIA, MEDIA);
       renderMedia(); renderCards(); toast("Demo added");
@@ -705,15 +883,380 @@ function toast(msg){
 }
 
 function boot(){
-  const total = Object.values(WORKOUTS).reduce((a,l)=>a+l.length,0);
-  document.getElementById("subline").textContent =
-    `${Object.keys(WORKOUTS).length} categories · ${total} exercises · tap a card`;
   renderChips();
   renderCards();
   fillLogSelect();
   renderLog();
+  initBuilder();
 }
+
+/* ---- 7. WORKOUT BUILDER --------------------------------------------- */
+const K_GEN = "rw_gen_v1";
+const MAIN_CATS = Object.keys(WORKOUTS).filter(c => c !== "Core"); // everything but Core
+const LEG_CATS = ["Lower Body"];
+const UPPER_CATS = ["Power", "Pull", "Press"];
+let genCatsOn = new Set(MAIN_CATS);      // superset + interval draw pool
+let genComplexOn = new Set();            // exercise names selected for the complex sequence
+let genStyle = "superset";
+
+// canonical order for the complex picker — matches "swing, snatch, press, squat" style chippers
+// every exercise is available for a complex/chipper — pulled straight from WORKOUTS in category order
+const COMPLEX_ORDER = Object.values(WORKOUTS).flat().map(ex => ex.name);
+const COMPLEX_DEFAULT = ["Kettlebell Swing","Snatch","Overhead Press","Goblet Squat"];
+
+// curated one-tap complexes — only rep-counted movements (no timed holds/carries, those don't fit a uniform "reps each" field)
+const COMPLEX_PRESETS = [
+  { key:"classic", name:"Classic Ballistic", ex:["Kettlebell Swing","Snatch","Overhead Press","Goblet Squat"], reps:5, rounds:5,
+    note:"The original chipper: swing, snatch, press, squat. Good all-around starting point." },
+  { key:"strength", name:"Full-Body Strength", ex:["Deadlift","Clean","Front Rack Squat","Overhead Press"], reps:5, rounds:5,
+    note:"Heavier and grindier — hinge, clean, squat, press. Go up in weight, keep reps low." },
+  { key:"posterior", name:"Posterior Chain", ex:["Kettlebell Swing","Deadlift","Single Arm Row","Lunge"], reps:8, rounds:4,
+    note:"Hip-and-pull focused — swings, hinge, row, lunge." },
+  { key:"power", name:"Explosive Power", ex:["Snatch","High Pull","Thruster","Side Lunge"], reps:6, rounds:5,
+    note:"Faster and more athletic — snatch, high pull, thruster, side lunge." },
+];
+
+const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
+// flatten selected categories into {cat, ex} entries
+function pool(cats){
+  const out = [];
+  cats.forEach(c => (WORKOUTS[c]||[]).forEach(ex => out.push({cat:c, ex})));
+  return out;
+}
+// pick one entry, trying to avoid a given exercise name
+function draw(p, avoid){
+  if(!p.length) return null;
+  const ok = p.filter(e => e.ex.name !== avoid);
+  return rnd(ok.length ? ok : p);
+}
+// find {cat, ex} by exercise name across all categories
+function findByName(name){
+  for(const cat of Object.keys(WORKOUTS)){
+    const ex = WORKOUTS[cat].find(e=>e.name===name);
+    if(ex) return {cat, ex};
+  }
+  return null;
+}
+
+const STYLE_HINTS = {
+  superset: "Your normal training day: legs + upper body paired into supersets for the main sets, then a core finisher at the end.",
+  complex: "A complex (a.k.a. chipper) is a sequence of moves done back-to-back with no rest between them — e.g. swing → snatch → press → squat. Once you finish the sequence, that's one round: rest, then repeat.",
+  interval: "Alternate a fixed work period and rest period for a set number of rounds — like an EMOM. A new exercise rotates in each round from the categories you pick."
+};
+
+function setStyle(style){
+  genStyle = style;
+  document.querySelectorAll("#genStyle button").forEach(b=>b.classList.toggle("on", b.dataset.style===style));
+  document.getElementById("cfgSuperset").style.display = style==="superset" ? "" : "none";
+  document.getElementById("cfgComplex").style.display  = style==="complex"  ? "" : "none";
+  document.getElementById("cfgInterval").style.display = style==="interval" ? "" : "none";
+  document.getElementById("styleHint").textContent = STYLE_HINTS[style] || "";
+}
+
+function initBuilder(){
+  const saved = LS.get(K_GEN, null);
+  if(saved){
+    genStyle = saved.style || "superset";
+    document.getElementById("genTotal").value = saved.total ?? 10;
+    document.getElementById("genCore").value  = saved.core  ?? 3;
+    document.getElementById("genPer").value    = saved.per   ?? 2;
+    document.getElementById("genPair").checked = saved.pair  ?? true;
+    document.getElementById("genTGU").checked  = saved.tgu   ?? true;
+    if(Array.isArray(saved.cats) && saved.cats.length) genCatsOn = new Set(saved.cats);
+    if(Array.isArray(saved.complexEx) && saved.complexEx.length) genComplexOn = new Set(saved.complexEx);
+    document.getElementById("genComplexReps").value   = saved.complexReps   ?? 5;
+    document.getElementById("genComplexRounds").value = saved.complexRounds ?? 5;
+    document.getElementById("genIntWork").value    = saved.intWork    ?? 45;
+    document.getElementById("genIntRest").value    = saved.intRest    ?? 15;
+    document.getElementById("genIntRounds").value  = saved.intRounds  ?? 10;
+  }
+  if(genComplexOn.size === 0) genComplexOn = new Set(COMPLEX_DEFAULT.filter(n=>findByName(n)));
+
+  // style chips
+  document.querySelectorAll("#genStyle button").forEach(b=>{
+    b.onclick = ()=> setStyle(b.dataset.style);
+  });
+  setStyle(genStyle);
+
+  // superset + interval category chips (shared pool logic, separate DOM nodes)
+  [["genCats", genCatsOn], ["genIntCats", genCatsOn]].forEach(([id, set])=>{
+    const wrap = document.getElementById(id);
+    wrap.innerHTML = "";
+    MAIN_CATS.forEach(c=>{
+      const b = document.createElement("button");
+      b.innerHTML = `<span class="cb"></span><span class="lbl">${c}</span>`;
+      b.className = set.has(c) ? "on" : "";
+      b.onclick = ()=>{
+        if(set.has(c)) set.delete(c); else set.add(c);
+        document.querySelectorAll(`#genCats button, #genIntCats button`).forEach(el=>{
+          if(el.textContent===c) el.className = set.has(c) ? "on" : "";
+        });
+      };
+      wrap.appendChild(b);
+    });
+  });
+
+  // complex movement picker
+  renderComplexPicker();
+  renderComplexPresets();
+
+  document.getElementById("genGo").onclick = ()=> generatePlan();
+}
+
+function renderComplexPicker(){
+  const cwrap = document.getElementById("genComplexEx");
+  cwrap.innerHTML = "";
+  COMPLEX_ORDER.filter(n=>findByName(n)).forEach(name=>{
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="cb"></span><span class="lbl">${name}</span>`;
+    b.className = genComplexOn.has(name) ? "on" : "";
+    b.onclick = ()=>{
+      if(genComplexOn.has(name)) genComplexOn.delete(name); else genComplexOn.add(name);
+      b.className = genComplexOn.has(name) ? "on" : "";
+      renderComplexPresets(); // re-check whether the manual edit still matches a preset
+    };
+    cwrap.appendChild(b);
+  });
+}
+
+// does the current selection + reps + rounds match one of the curated presets?
+function detectComplexPreset(){
+  const cur = [...genComplexOn];
+  const reps = parseInt(document.getElementById("genComplexReps").value)||0;
+  const rounds = parseInt(document.getElementById("genComplexRounds").value)||0;
+  const hit = COMPLEX_PRESETS.find(p =>
+    p.reps===reps && p.rounds===rounds && p.ex.length===cur.length && p.ex.every(n=>cur.includes(n)));
+  return hit ? hit.key : "custom";
+}
+
+function applyComplexPreset(p){
+  genComplexOn = new Set(p.ex.filter(n=>findByName(n)));
+  document.getElementById("genComplexReps").value = p.reps;
+  document.getElementById("genComplexRounds").value = p.rounds;
+  renderComplexPicker();
+  renderComplexPresets();
+}
+
+function renderComplexPresets(){
+  const wrap = document.getElementById("genComplexPresets");
+  const active = detectComplexPreset();
+  wrap.innerHTML = "";
+  COMPLEX_PRESETS.forEach(p=>{
+    const b = document.createElement("button");
+    b.textContent = p.name;
+    b.className = active===p.key ? "on" : "";
+    b.onclick = ()=> applyComplexPreset(p);
+    wrap.appendChild(b);
+  });
+  const custom = document.createElement("button");
+  custom.textContent = "Custom";
+  custom.className = active==="custom" ? "on" : "";
+  custom.onclick = ()=>{ document.getElementById("presetHint").textContent = "Pick your own movements below, in the order you'll do them."; };
+  wrap.appendChild(custom);
+
+  const hit = COMPLEX_PRESETS.find(p=>p.key===active);
+  document.getElementById("presetHint").textContent = hit ? hit.note : "Pick your own movements below, in the order you'll do them.";
+}
+
+function readCfg(){
+  const total = Math.max(1, Math.min(30, parseInt(document.getElementById("genTotal").value)||10));
+  let core = Math.max(0, Math.min(total, parseInt(document.getElementById("genCore").value)||0));
+  const per = Math.max(1, Math.min(3, parseInt(document.getElementById("genPer").value)||2));
+  const cfg = {
+    style: genStyle,
+    total, core, per,
+    pair: document.getElementById("genPair").checked,
+    tgu: document.getElementById("genTGU").checked,
+    cats: [...genCatsOn],
+    complexEx: [...genComplexOn],
+    complexReps: Math.max(1, parseInt(document.getElementById("genComplexReps").value)||5),
+    complexRounds: Math.max(1, parseInt(document.getElementById("genComplexRounds").value)||5),
+    intWork: Math.max(5, parseInt(document.getElementById("genIntWork").value)||45),
+    intRest: Math.max(0, parseInt(document.getElementById("genIntRest").value)||15),
+    intRounds: Math.max(1, parseInt(document.getElementById("genIntRounds").value)||10),
+  };
+  LS.set(K_GEN, cfg);
+  return cfg;
+}
+
+function generatePlan(){
+  const cfg = readCfg();
+  if(cfg.style === "superset")      generateSuperset(cfg);
+  else if(cfg.style === "complex")  generateComplex(cfg);
+  else                              generateInterval(cfg);
+}
+
+/* ---- Style A: Superset days (legs + upper, core finisher) ---- */
+function generateSuperset(cfg){
+  if(cfg.cats.length === 0){ toast("Pick at least one focus"); return; }
+
+  const mainCount = cfg.total - cfg.core;
+  const legPool   = pool(LEG_CATS.filter(c=>genCatsOn.has(c)));
+  const upperPool = pool(UPPER_CATS.filter(c=>genCatsOn.has(c)));
+  const mainPool  = pool(cfg.cats);
+  const corePool  = pool(["Core"]);
+  const rounds = [];
+
+  let last = null;
+  for(let i=0;i<mainCount;i++){
+    const slots = [];
+    if(cfg.per === 2 && cfg.pair && legPool.length && upperPool.length){
+      const leg = draw(legPool, last), up = draw(upperPool, last);
+      slots.push(...(i%2 ? [up, leg] : [leg, up]));
+    } else {
+      for(let s=0;s<cfg.per;s++){
+        const avoid = slots.length ? slots[slots.length-1].ex.name : last;
+        slots.push(draw(mainPool, avoid));
+      }
+    }
+    last = slots[slots.length-1]?.ex.name;
+    rounds.push({ kind:"Main", slots });
+  }
+
+  const coreQueue = [];
+  if(cfg.tgu){
+    const tgu = corePool.find(e => /turkish/i.test(e.ex.name));
+    if(tgu) coreQueue.push(tgu);
+  }
+  let cLast = null;
+  for(let i=0;i<cfg.core;i++){
+    const slots = [];
+    for(let s=0;s<cfg.per;s++){
+      let pick;
+      if(coreQueue.length){ pick = coreQueue.shift(); }
+      else {
+        const avoid = slots.length ? slots[slots.length-1].ex.name : cLast;
+        pick = draw(corePool, avoid);
+      }
+      slots.push(pick);
+    }
+    cLast = slots[slots.length-1]?.ex.name;
+    rounds.push({ kind:"Core", slots });
+  }
+
+  renderPlan({ type:"superset", rounds });
+}
+
+/* ---- Style B: Complex / chipper — e.g. 5 swings, 5 snatches, 5 presses, 5 squats, rest, repeat ---- */
+function generateComplex(cfg){
+  const seq = COMPLEX_ORDER.filter(n=>cfg.complexEx.includes(n)).map(findByName).filter(Boolean);
+  if(seq.length === 0){ toast("Pick at least one movement"); return; }
+  renderPlan({ type:"complex", seq, reps:cfg.complexReps, rounds:cfg.complexRounds });
+}
+
+/* ---- Style C: Timed intervals — Work/Rest x rounds, rotating exercises ---- */
+function generateInterval(cfg){
+  if(cfg.cats.length === 0){ toast("Pick at least one focus"); return; }
+  const p = pool(cfg.cats);
+  const rounds = [];
+  let last = null;
+  for(let i=0;i<cfg.intRounds;i++){
+    const pick = draw(p, last);
+    last = pick?.ex.name;
+    rounds.push(pick);
+  }
+  renderPlan({ type:"interval", rounds, work:cfg.intWork, rest:cfg.intRest });
+}
+
+/* ---- Rendering ---- */
+function renderPlan(plan){
+  const wrap = document.getElementById("planWrap");
+  const head = (title)=> `
+    <div class="plan-head">
+      <h2>${title}</h2>
+      <button class="cp" id="planCopy">Copy</button>
+      <button class="re" id="planRe">Reshuffle</button>
+    </div>`;
+
+  const slotHtml = (sl, label)=>{
+    const m = mediaFor(sl.cat, sl.ex);
+    const hasVid = !!videoEmbed(m.video);
+    return `<div class="slot" data-cat="${sl.cat}" data-name="${encodeURIComponent(sl.ex.name)}">
+      <span class="lab">${label}</span>
+      ${hasVid?'<span class="flag"></span>':''}
+      <span class="nm">${sl.ex.name}</span>
+      <span class="rp">${sl.rp||""}</span>
+    </div>`;
+  };
+
+  let body = "";
+  if(plan.type === "superset"){
+    const letters = ["A","B","C"];
+    body = plan.rounds.map((r,i)=>{
+      const isCore = r.kind === "Core";
+      const slots = r.slots.map((sl,j)=> slotHtml({...sl, rp:sl.ex.reps}, letters[j]||"+")).join("");
+      return `<div class="round ${isCore?'core':''}">
+        <div class="rhead">
+          <span class="snum">${String(i+1).padStart(2,"0")}</span>
+          <span class="kind">${isCore?'Core finish':'Legs + Upper'}</span>
+          ${r.slots.length>1?'<span class="ss">Superset</span>':''}
+        </div>
+        ${slots}
+      </div>`;
+    }).join("");
+    wrap.innerHTML = head("Today's plan") + body;
+  }
+  else if(plan.type === "complex"){
+    const slots = plan.seq.map((sl,j)=> slotHtml(sl, String(j+1))).join("");
+    body = `<div class="round">
+      <div class="rhead">
+        <span class="snum">${plan.rounds}×</span>
+        <span class="kind">Complex — ${plan.reps} reps each, no rest between movements</span>
+      </div>
+      ${slots}
+      <p class="hint" style="margin:10px 4px 0">Do the sequence back-to-back for time. Rest, then repeat for ${plan.rounds} rounds total.</p>
+    </div>`;
+    wrap.innerHTML = head("Today's complex") + body;
+  }
+  else { // interval
+    body = plan.rounds.map((sl,i)=>{
+      return `<div class="round">
+        <div class="rhead">
+          <span class="snum">${String(i+1).padStart(2,"0")}</span>
+          <span class="kind">Work ${plan.work}s / Rest ${plan.rest}s</span>
+        </div>
+        ${slotHtml(sl, "•")}
+      </div>`;
+    }).join("");
+    wrap.innerHTML = head("Today's intervals") + body;
+  }
+
+  wrap.querySelectorAll(".slot").forEach(el=>{
+    el.onclick = ()=>{
+      const cat = el.dataset.cat, name = decodeURIComponent(el.dataset.name);
+      const ex = (WORKOUTS[cat]||[]).find(e=>e.name===name);
+      if(ex) openSheet(cat, ex);
+    };
+  });
+  document.getElementById("planRe").onclick = ()=> generatePlan();
+  document.getElementById("planCopy").onclick = ()=> copyPlan(plan);
+  wrap.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function copyPlan(plan){
+  let text;
+  if(plan.type === "superset"){
+    const lines = plan.rounds.map((r,i)=>{
+      const tag = r.kind === "Core" ? "CORE" : "MAIN";
+      const ex = r.slots.map(s=>`${s.ex.name} (${s.ex.reps})`).join("  +  ");
+      return `${String(i+1).padStart(2,"0")}. [${tag}] ${ex}`;
+    });
+    text = "TODAY'S KETTLEBELL PLAN\n" + lines.join("\n");
+  } else if(plan.type === "complex"){
+    const seq = plan.seq.map(s=>`${s.ex.name} x${plan.reps}`).join(" -> ");
+    text = `TODAY'S COMPLEX (x${plan.rounds} rounds)\n${seq}\nRest between rounds, repeat.`;
+  } else {
+    const lines = plan.rounds.map((sl,i)=>`${String(i+1).padStart(2,"0")}. ${sl.ex.name} — work ${plan.work}s / rest ${plan.rest}s`);
+    text = "TODAY'S INTERVALS\n" + lines.join("\n");
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast("Copied ✓"), ()=>toast("Copy failed"));
+  } else { toast("Copy not supported"); }
+}
+
+/* Everything is defined — safe to start the app now. */
 boot();
+
 </script>
 
 <!-- Bottom tab bar (outside .wrap so it can be fixed full-width and centered) -->
@@ -721,6 +1264,10 @@ boot();
   <button data-v="browse" class="active" onclick="switchView('browse')">
     <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></svg>
     Rack
+  </button>
+  <button data-v="build" onclick="switchView('build')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M4 8l8-5 8 5M4 16l8 5 8-5"/></svg>
+    Build
   </button>
   <button data-v="log" onclick="switchView('log')">
     <svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
