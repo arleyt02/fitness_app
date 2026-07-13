@@ -149,7 +149,18 @@
     padding-bottom:calc(28px + env(safe-area-inset-bottom));
   }
   .sheet.open{transform:translateY(0)}
+  .sheet-top{
+    position:sticky; top:0; z-index:5; background:var(--paper);
+    border-radius:22px 22px 0 0;
+  }
   .grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 4px}
+  .sheet-close{
+    position:absolute; top:10px; right:14px; width:34px; height:34px;
+    border-radius:50%; background:var(--card); border:1px solid var(--line);
+    color:var(--ink); font-size:16px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sheet-close:active{background:var(--line)}
   .sheet-head{padding:8px 22px 4px}
   .sheet-head .eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}
   .sheet-head h2{font-family:'Archivo',sans-serif;font-weight:900;font-size:28px;letter-spacing:-.02em;text-transform:uppercase;margin:4px 0 0}
@@ -237,12 +248,6 @@
     text-align:center;color:var(--muted);padding:48px 30px;
   }
   .empty .big{font-family:'Archivo',sans-serif;font-weight:900;font-size:20px;color:var(--ink);text-transform:uppercase;margin-bottom:6px}
-  .stat-strip{display:flex;gap:10px;padding:16px 16px 0}
-  .stat{flex:1;background:var(--ink);color:var(--paper);border-radius:14px;padding:14px 16px}
-  .stat .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:26px;line-height:1}
-  .stat .k{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;color:#9C9B93;text-transform:uppercase;margin-top:6px}
-  .stat.accent{background:var(--accent)}
-  .stat.accent .k{color:#FFD9C9}
 
   .toast{
     position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
@@ -285,13 +290,19 @@
     display:flex; align-items:center; gap:12px; padding:20px 20px 4px;
   }
   .plan-head h2{font-family:'Archivo',sans-serif;font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:-.02em;margin:0}
+  .plan-head .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
   .plan-head .re{
-    margin-left:auto; background:var(--ink); color:var(--paper); border:0; cursor:pointer;
+    background:var(--ink); color:var(--paper); border:0; cursor:pointer;
     font-family:'Archivo',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em;
     text-transform:uppercase; padding:9px 14px; border-radius:9px;
   }
   .plan-head .cp{
     background:var(--card); color:var(--ink); border:1px solid var(--line); cursor:pointer;
+    font-family:'Archivo',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em;
+    text-transform:uppercase; padding:9px 14px; border-radius:9px;
+  }
+  .plan-head .lg{
+    background:var(--accent); color:#fff; border:0; cursor:pointer;
     font-family:'Archivo',sans-serif; font-weight:800; font-size:12px; letter-spacing:.04em;
     text-transform:uppercase; padding:9px 14px; border-radius:9px;
   }
@@ -346,10 +357,6 @@
 
     <!-- LOG -->
     <section class="view" id="view-log">
-      <div class="stat-strip">
-        <div class="stat accent"><div class="v" id="statWeek">0</div><div class="k">This week</div></div>
-        <div class="stat"><div class="v" id="statTotal">0</div><div class="k">Total sets logged</div></div>
-      </div>
       <div class="panel">
         <h3>Log a set</h3>
         <p class="hint">Record what you actually did. Saves on this device.</p>
@@ -441,10 +448,13 @@
 <!-- Detail sheet -->
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
-  <div class="grip"></div>
-  <div class="sheet-head">
-    <div class="eyebrow" id="dEye">Arms</div>
-    <h2 id="dName">Exercise</h2>
+  <div class="sheet-top">
+    <div class="grip"></div>
+    <button class="sheet-close" id="sheetClose" aria-label="Close">✕</button>
+    <div class="sheet-head">
+      <div class="eyebrow" id="dEye">Arms</div>
+      <h2 id="dName">Exercise</h2>
+    </div>
   </div>
   <div class="specbar">
     <div class="box"><div class="k">Sets</div><div class="v" id="dSets">3</div></div>
@@ -787,6 +797,7 @@ function closeSheet(){
   document.getElementById("sheet").classList.remove("open");
 }
 document.getElementById("scrim").onclick = closeSheet;
+document.getElementById("sheetClose").onclick = closeSheet;
 
 /* ---- 5. LOG VIEW ----------------------------------------------------- */
 function fillLogSelect(){
@@ -825,12 +836,6 @@ document.getElementById("logSave").onclick = ()=>{
 };
 
 function renderLog(){
-  // stats
-  const weekAgo = Date.now() - 7*864e5;
-  const week = LOG.filter(e=>e.ts>weekAgo).length;
-  document.getElementById("statWeek").textContent = week;
-  document.getElementById("statTotal").textContent = LOG.reduce((a,e)=>a+(parseInt(e.sets)||1),0);
-
   const wrap = document.getElementById("logList");
   if(LOG.length===0){
     wrap.innerHTML = `<div class="empty"><div class="big">Empty log</div>Nothing recorded yet. Do a set, then jot it down here.</div>`;
@@ -1164,8 +1169,11 @@ function renderPlan(plan){
   const head = (title)=> `
     <div class="plan-head">
       <h2>${title}</h2>
-      <button class="cp" id="planCopy">Copy</button>
-      <button class="re" id="planRe">Reshuffle</button>
+      <div class="actions">
+        <button class="lg" id="planLog">Log plan</button>
+        <button class="cp" id="planCopy">Copy</button>
+        <button class="re" id="planRe">Reshuffle</button>
+      </div>
     </div>`;
 
   const slotHtml = (sl, label)=>{
@@ -1230,7 +1238,34 @@ function renderPlan(plan){
   });
   document.getElementById("planRe").onclick = ()=> generatePlan();
   document.getElementById("planCopy").onclick = ()=> copyPlan(plan);
+  document.getElementById("planLog").onclick = ()=> logWholePlan(plan);
   wrap.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function logWholePlan(plan){
+  const ts = Date.now();
+  const entries = [];
+  if(plan.type === "superset"){
+    plan.rounds.forEach(r=>{
+      const tag = r.kind === "Core" ? "Core finisher" : "Main set";
+      r.slots.forEach(sl=>{
+        entries.push({ ex: sl.ex.name, sets: sl.ex.sets ? String(sl.ex.sets) : "", reps: sl.ex.reps || "", wt: "", note: `${tag} — from Build` });
+      });
+    });
+  } else if(plan.type === "complex"){
+    plan.seq.forEach(sl=>{
+      entries.push({ ex: sl.ex.name, sets: String(plan.rounds), reps: String(plan.reps), wt: "", note: "Complex round — from Build" });
+    });
+  } else { // interval
+    plan.rounds.forEach((sl,i)=>{
+      entries.push({ ex: sl.ex.name, sets: "1", reps: `${plan.work}s work / ${plan.rest}s rest`, wt: "", note: `Interval round ${i+1} — from Build` });
+    });
+  }
+  entries.forEach((e,i)=> LOG.unshift({ id: ts+i, ...e, ts }));
+  LS.set(K_LOG, LOG);
+  renderLog();
+  switchView("log");
+  toast(`Logged ${entries.length} ✓`);
 }
 
 function copyPlan(plan){
