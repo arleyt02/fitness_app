@@ -308,17 +308,25 @@
   }
   .round{
     background:var(--card); border:1px solid var(--line); border-radius:14px;
-    margin:10px 16px; padding:12px 14px; box-shadow:var(--shadow);
+    margin:10px 16px; padding:12px 14px; box-shadow:var(--shadow); transition:background .15s, border-color .15s;
   }
   .round.core{border-color:var(--accent)}
+  .round.done{background:#F1F8F4; border-color:var(--ok)}
   .round .rhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .round .snum{
     font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px;
     background:var(--ink); color:var(--paper); border-radius:6px; padding:3px 8px;
   }
   .round.core .snum{background:var(--accent)}
+  .round.done .snum{background:var(--ok)}
   .round .kind{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .round .ss{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);margin-left:auto}
+  .doneBtn{
+    margin-left:auto; background:var(--paper); border:1px solid var(--line); border-radius:8px;
+    padding:6px 12px; font-family:'Archivo',sans-serif; font-weight:800; font-size:11px;
+    letter-spacing:.04em; text-transform:uppercase; color:var(--ink); cursor:pointer;
+  }
+  .doneBtn.on{background:var(--ok); border-color:var(--ok); color:#fff}
+  .round.done .slot .nm{color:var(--muted); text-decoration:line-through}
   .slot{
     display:flex; align-items:center; gap:12px; padding:9px 4px; cursor:pointer;
     border-top:1px solid var(--line);
@@ -404,6 +412,7 @@
           </div>
           <label class="switch"><input type="checkbox" id="genPair" checked><span class="cb"></span><span>Pair legs + upper in each superset</span></label>
           <label class="switch"><input type="checkbox" id="genTGU" checked><span class="cb"></span><span>Always include Turkish Get-Up in the finisher</span></label>
+          <label class="switch"><input type="checkbox" id="genSwing" checked><span class="cb"></span><span>Always work in at least 2 swings</span></label>
         </div>
 
         <!-- COMPLEX config: e.g. 5 swings, 5 snatches, 5 presses, 5 squats — rest, repeat -->
@@ -943,6 +952,20 @@ function findByName(name){
   return null;
 }
 
+// force at least `minCount` Kettlebell Swing appearances across Main rounds, one per round, spread out
+function ensureMinSwings(rounds, minCount){
+  const swingHit = findByName("Kettlebell Swing");
+  if(!swingHit) return;
+  const swingCount = ()=> rounds.reduce((a,r)=>a + r.slots.filter(s=>s.ex.name==="Kettlebell Swing").length, 0);
+  for(let i=0; i<rounds.length && swingCount()<minCount; i++){
+    const r = rounds[i];
+    if(r.kind !== "Main") continue;
+    if(r.slots.some(s=>s.ex.name==="Kettlebell Swing")) continue; // already has one, spread to a different round
+    const upperIdx = r.slots.findIndex(s=>UPPER_CATS.includes(s.cat));
+    r.slots[upperIdx !== -1 ? upperIdx : 0] = swingHit;
+  }
+}
+
 const STYLE_HINTS = {
   superset: "Your normal training day: legs + upper body paired into supersets for the main sets, then a core finisher at the end.",
   complex: "A complex (a.k.a. chipper) is a sequence of moves done back-to-back with no rest between them — e.g. swing → snatch → press → squat. Once you finish the sequence, that's one round: rest, then repeat.",
@@ -967,6 +990,7 @@ function initBuilder(){
     document.getElementById("genPer").value    = saved.per   ?? 2;
     document.getElementById("genPair").checked = saved.pair  ?? true;
     document.getElementById("genTGU").checked  = saved.tgu   ?? true;
+    document.getElementById("genSwing").checked = saved.swing ?? true;
     if(Array.isArray(saved.cats) && saved.cats.length) genCatsOn = new Set(saved.cats);
     if(Array.isArray(saved.complexEx) && saved.complexEx.length) genComplexOn = new Set(saved.complexEx);
     document.getElementById("genComplexReps").value   = saved.complexReps   ?? 5;
@@ -1072,6 +1096,7 @@ function readCfg(){
     total, core, per,
     pair: document.getElementById("genPair").checked,
     tgu: document.getElementById("genTGU").checked,
+    swing: document.getElementById("genSwing").checked,
     cats: [...genCatsOn],
     complexEx: [...genComplexOn],
     complexReps: Math.max(1, parseInt(document.getElementById("genComplexReps").value)||5),
@@ -1085,6 +1110,7 @@ function readCfg(){
 }
 
 function generatePlan(){
+  completedRounds = new Set();
   const cfg = readCfg();
   if(cfg.style === "superset")      generateSuperset(cfg);
   else if(cfg.style === "complex")  generateComplex(cfg);
@@ -1117,6 +1143,9 @@ function generateSuperset(cfg){
     last = slots[slots.length-1]?.ex.name;
     rounds.push({ kind:"Main", slots });
   }
+
+  // guarantee swings show up — the foundational KB move, so give it a floor rather than leaving it to chance
+  if(cfg.swing && genCatsOn.has("Power")) ensureMinSwings(rounds, 2);
 
   const coreQueue = [];
   if(cfg.tgu){
@@ -1164,6 +1193,8 @@ function generateInterval(cfg){
 }
 
 /* ---- Rendering ---- */
+let completedRounds = new Set(); // resets whenever a new plan is generated
+
 function renderPlan(plan){
   const wrap = document.getElementById("planWrap");
   const head = (title)=> `
@@ -1187,17 +1218,24 @@ function renderPlan(plan){
     </div>`;
   };
 
+  const doneBtn = (ridx)=>{
+    const on = completedRounds.has(ridx);
+    return `<button class="doneBtn ${on?'on':''}" data-ridx="${ridx}">${on?'Done ✓':'Done'}</button>`;
+  };
+
+  let ridx = 0;
   let body = "";
   if(plan.type === "superset"){
     const letters = ["A","B","C"];
     body = plan.rounds.map((r,i)=>{
       const isCore = r.kind === "Core";
+      const rid = String(ridx++);
       const slots = r.slots.map((sl,j)=> slotHtml({...sl, rp:sl.ex.reps}, letters[j]||"+")).join("");
-      return `<div class="round ${isCore?'core':''}">
+      return `<div class="round ${isCore?'core':''} ${completedRounds.has(rid)?'done':''}">
         <div class="rhead">
           <span class="snum">${String(i+1).padStart(2,"0")}</span>
           <span class="kind">${isCore?'Core finish':'Legs + Upper'}</span>
-          ${r.slots.length>1?'<span class="ss">Superset</span>':''}
+          ${doneBtn(rid)}
         </div>
         ${slots}
       </div>`;
@@ -1205,11 +1243,13 @@ function renderPlan(plan){
     wrap.innerHTML = head("Today's plan") + body;
   }
   else if(plan.type === "complex"){
+    const rid = String(ridx++);
     const slots = plan.seq.map((sl,j)=> slotHtml(sl, String(j+1))).join("");
-    body = `<div class="round">
+    body = `<div class="round ${completedRounds.has(rid)?'done':''}">
       <div class="rhead">
         <span class="snum">${plan.rounds}×</span>
         <span class="kind">Complex — ${plan.reps} reps each, no rest between movements</span>
+        ${doneBtn(rid)}
       </div>
       ${slots}
       <p class="hint" style="margin:10px 4px 0">Do the sequence back-to-back for time. Rest, then repeat for ${plan.rounds} rounds total.</p>
@@ -1218,10 +1258,12 @@ function renderPlan(plan){
   }
   else { // interval
     body = plan.rounds.map((sl,i)=>{
-      return `<div class="round">
+      const rid = String(ridx++);
+      return `<div class="round ${completedRounds.has(rid)?'done':''}">
         <div class="rhead">
           <span class="snum">${String(i+1).padStart(2,"0")}</span>
           <span class="kind">Work ${plan.work}s / Rest ${plan.rest}s</span>
+          ${doneBtn(rid)}
         </div>
         ${slotHtml(sl, "•")}
       </div>`;
@@ -1234,6 +1276,24 @@ function renderPlan(plan){
       const cat = el.dataset.cat, name = decodeURIComponent(el.dataset.name);
       const ex = (WORKOUTS[cat]||[]).find(e=>e.name===name);
       if(ex) openSheet(cat, ex);
+    };
+  });
+  wrap.querySelectorAll(".doneBtn").forEach(btn=>{
+    btn.onclick = (e)=>{
+      e.stopPropagation();
+      const rid = btn.dataset.ridx;
+      const card = btn.closest(".round");
+      if(completedRounds.has(rid)){
+        completedRounds.delete(rid);
+        card.classList.remove("done");
+        btn.classList.remove("on");
+        btn.textContent = "Done";
+      } else {
+        completedRounds.add(rid);
+        card.classList.add("done");
+        btn.classList.add("on");
+        btn.textContent = "Done ✓";
+      }
     };
   });
   document.getElementById("planRe").onclick = ()=> generatePlan();
