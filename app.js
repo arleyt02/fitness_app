@@ -17,31 +17,31 @@
      source : (optional) {name, url} reference link — swap in your sites
 --------------------------------------------------------------------------*/
 const WORKOUTS = {
-  Power: [
-    { name:"Kettlebell Swing", sets:4, reps:"15–20", rest:"60s",
-      steps:["Stand with the bell a foot in front of you, hinge and hike it back between your legs.",
-             "Snap your hips forward hard — the bell floats up to chest height on momentum, not arm lift.",
-             "Let it fall back, catching it with a hip hinge, and repeat in a smooth pendulum.",
-             "Keep your back flat and shoulders packed the whole time."],
-      image:"", video:"https://youtube.com/shorts/8z-eMpNEdUQ", source:{name:"Add your source site", url:"#"} },
-    { name:"Clean", sets:3, reps:"8–10 / side", rest:"60s",
-      steps:["Start like a one-arm swing from the hike position.",
-             "As the bell rises, pull your elbow in and guide it around the wrist — 'tame the arc,' don't let it bang.",
-             "Catch it softly in the rack position: fist at your chest, elbow tight to your ribs.",
-             "Lower back down along the same path into the next rep."],
+  Push: [
+    { name:"Overhead Press", sets:3, reps:"6–10 / side", rest:"60s",
+      steps:["Start with the bell in the rack position at your shoulder.",
+             "Brace your core and press straight up until your arm locks out overhead.",
+             "Keep your ribs down — don't lean back to muscle it up.",
+             "Lower under control back to the rack."],
       image:"", video:"https://youtube.com/shorts/xW3FwDQ59ms", source:{name:"Add your source site", url:"#"} },
-    { name:"Snatch", sets:3, reps:"6–8 / side", rest:"75s",
-      steps:["Begin with a strong one-arm swing to build speed.",
-             "As the bell passes chest height, punch your hand straight up toward the ceiling.",
-             "Finish locked out overhead in one motion — bell settled on the back of the wrist, arm straight.",
-             "Guide it back down into a swing to start the next rep. Advanced move — build up slowly."],
-      image:"", video:"https://youtu.be/Pm-b2XFeABA", source:{name:"Add your source site", url:"#"} },
-    { name:"High Pull", sets:3, reps:"12–15 / side", rest:"60s",
-      steps:["Start with a strong one-arm swing to build momentum.",
-             "As the bell rises to chest height, drive your elbow up and back, keeping the bell close to your torso.",
-             "Lead with the elbow, not the hand — think 'elbow to the sky.'",
-             "Let it fall back into the next swing and repeat."],
-      image:"", video:"https://youtube.com/shorts/C7xDz_4_-N8", source:{name:"Add your source site", url:"#"} },
+    { name:"Thruster", sets:3, reps:"8–10", rest:"60s",
+      steps:["Hold the bell in the rack (or goblet) and drop into a front squat.",
+             "As you stand up explosively, use that drive to press the bell overhead.",
+             "It's one fluid motion: squat, then let the leg drive launch the press.",
+             "Return to the rack and go straight into the next squat."],
+      image:"", video:"https://youtube.com/shorts/Id0Qefh4AHc", source:{name:"Add your source site", url:"#"} },
+    { name:"Tricep Pushdown", sets:3, reps:"12–15", rest:"45s",
+      steps:["Stand at the cable machine with a rope or bar attachment set at the high pulley.",
+             "Pin your elbows to your sides and push down until your arms are fully extended.",
+             "Squeeze your triceps at the bottom — if using the rope, spread it apart at full extension.",
+             "Let the weight rise back under control, keeping elbows locked in place the whole set."],
+      image:"", video:"https://youtube.com/shorts/NvZKjiZ8NYc?si=USVi_gaPUrVgnbo6", source:{name:"Add your source site", url:"#"} },
+    { name:"Tricep Extension", sets:3, reps:"12–15", rest:"45s",
+      steps:["Attach a rope to the high pulley and face away from the machine, rope overhead.",
+             "Keep your elbows pointed forward and close to your ears.",
+             "Extend your forearms forward until your arms are straight.",
+             "Return under control, feeling the stretch in your triceps at the top."],
+      image:"", video:"https://youtube.com/shorts/9Ark9S11uXw?si=MOEMriZiYtzrwGIC", source:{name:"Add your source site", url:"#"} },
   ],
   Pull: [
     { name:"Single Arm Row", sets:3, reps:"8–10 / side", rest:"60s",
@@ -50,6 +50,24 @@ const WORKOUTS = {
              "Row one bell up to your hip, driving the elbow straight back, keeping the other hand planted for support.",
              "Lower under control and row the other side, keeping your torso still — don't twist or yank."],
       image:"", video:"https://youtube.com/shorts/cURnLRn27jA", source:{name:"Add your source site", url:"#"} },
+    { name:"Lat Pulldown", sets:3, reps:"10–12", rest:"60s",
+      steps:["Sit at the cable machine, thighs locked under the pad, and take a wide overhand grip on the bar.",
+             "Lean back slightly and pull the bar down to your upper chest, driving your elbows down and back.",
+             "Squeeze your lats at the bottom without shrugging your shoulders up.",
+             "Let the bar rise under control back to a full stretch."],
+      image:"", video:"https://youtube.com/shorts/bNmvKpJSWKM?si=LE1MnRcUGZ9cBFC2", source:{name:"Add your source site", url:"#"} },
+    { name:"Hammer Curl", sets:3, reps:"10–12", rest:"45s",
+      steps:["Stand holding a dumbbell in each hand, palms facing your torso (neutral grip).",
+             "Curl both (or alternate) up toward your shoulders, keeping elbows pinned to your sides.",
+             "Squeeze at the top without letting your wrists rotate.",
+             "Lower under control back to a full extension."],
+      image:"", video:"https://youtube.com/shorts/8H5oWMNWWeQ?si=3ATqqu_8YC0wzb1g", source:{name:"Add your source site", url:"#"} },
+    { name:"21s", sets:3, reps:"21 (7+7+7)", rest:"60s",
+      steps:["Hold a dumbbell in each hand at your sides, standing tall.",
+             "Do 7 curls through the bottom half only — dead hang to elbow at 90°.",
+             "Do 7 curls through the top half only — 90° to full contraction.",
+             "Finish with 7 full range-of-motion curls, top to bottom, without resting between the three blocks."],
+      image:"", video:"https://youtube.com/shorts/jgmESOA4J5E?si=hyWFZLnB0MDFgyul", source:{name:"Add your source site", url:"#"} },
   ],
   "Lower Body": [
     { name:"Goblet Squat", sets:3, reps:"10–12", rest:"60s",
@@ -83,19 +101,31 @@ const WORKOUTS = {
              "Drive through your whole foot to stand, keeping the rack position tight the whole rep."],
       image:"", video:"https://youtube.com/shorts/rp-PBpxJpmU", source:{name:"Add your source site", url:"#"} },
   ],
-  Press: [
-    { name:"Overhead Press", sets:3, reps:"6–10 / side", rest:"60s",
-      steps:["Start with the bell in the rack position at your shoulder.",
-             "Brace your core and press straight up until your arm locks out overhead.",
-             "Keep your ribs down — don't lean back to muscle it up.",
-             "Lower under control back to the rack."],
+  Power: [
+    { name:"Kettlebell Swing", sets:4, reps:"15–20", rest:"60s",
+      steps:["Stand with the bell a foot in front of you, hinge and hike it back between your legs.",
+             "Snap your hips forward hard — the bell floats up to chest height on momentum, not arm lift.",
+             "Let it fall back, catching it with a hip hinge, and repeat in a smooth pendulum.",
+             "Keep your back flat and shoulders packed the whole time."],
+      image:"", video:"https://youtube.com/shorts/8z-eMpNEdUQ", source:{name:"Add your source site", url:"#"} },
+    { name:"Clean", sets:3, reps:"8–10 / side", rest:"60s",
+      steps:["Start like a one-arm swing from the hike position.",
+             "As the bell rises, pull your elbow in and guide it around the wrist — 'tame the arc,' don't let it bang.",
+             "Catch it softly in the rack position: fist at your chest, elbow tight to your ribs.",
+             "Lower back down along the same path into the next rep."],
       image:"", video:"https://youtube.com/shorts/xW3FwDQ59ms", source:{name:"Add your source site", url:"#"} },
-    { name:"Thruster", sets:3, reps:"8–10", rest:"60s",
-      steps:["Hold the bell in the rack (or goblet) and drop into a front squat.",
-             "As you stand up explosively, use that drive to press the bell overhead.",
-             "It's one fluid motion: squat, then let the leg drive launch the press.",
-             "Return to the rack and go straight into the next squat."],
-      image:"", video:"https://youtube.com/shorts/Id0Qefh4AHc", source:{name:"Add your source site", url:"#"} },
+    { name:"Snatch", sets:3, reps:"6–8 / side", rest:"75s",
+      steps:["Begin with a strong one-arm swing to build speed.",
+             "As the bell passes chest height, punch your hand straight up toward the ceiling.",
+             "Finish locked out overhead in one motion — bell settled on the back of the wrist, arm straight.",
+             "Guide it back down into a swing to start the next rep. Advanced move — build up slowly."],
+      image:"", video:"https://youtu.be/Pm-b2XFeABA", source:{name:"Add your source site", url:"#"} },
+    { name:"High Pull", sets:3, reps:"12–15 / side", rest:"60s",
+      steps:["Start with a strong one-arm swing to build momentum.",
+             "As the bell rises to chest height, drive your elbow up and back, keeping the bell close to your torso.",
+             "Lead with the elbow, not the hand — think 'elbow to the sky.'",
+             "Let it fall back into the next swing and repeat."],
+      image:"", video:"https://youtube.com/shorts/C7xDz_4_-N8", source:{name:"Add your source site", url:"#"} },
   ],
   Core: [
     { name:"Turkish Stand Up", sets:3, reps:"3–5 / side", rest:"75s",
@@ -412,7 +442,7 @@ function boot(){
 const K_GEN = "rw_gen_v1";
 const MAIN_CATS = Object.keys(WORKOUTS).filter(c => c !== "Core"); // everything but Core
 const LEG_CATS = ["Lower Body"];
-const UPPER_CATS = ["Power", "Pull", "Press"];
+const UPPER_CATS = ["Power", "Pull", "Push"];
 let genCatsOn = new Set(MAIN_CATS);      // superset + interval draw pool
 let genComplexOn = new Set();            // exercise names selected for the complex sequence
 let genStyle = "superset";
@@ -493,7 +523,6 @@ function initBuilder(){
     document.getElementById("genCore").value  = saved.core  ?? 3;
     document.getElementById("genPer").value    = saved.per   ?? 2;
     document.getElementById("genPair").checked = saved.pair  ?? true;
-    document.getElementById("genTGU").checked  = saved.tgu   ?? true;
     document.getElementById("genSwing").checked = saved.swing ?? true;
     if(Array.isArray(saved.cats) && saved.cats.length) genCatsOn = new Set(saved.cats);
     if(Array.isArray(saved.complexEx) && saved.complexEx.length) genComplexOn = new Set(saved.complexEx);
@@ -599,7 +628,6 @@ function readCfg(){
     style: genStyle,
     total, core, per,
     pair: document.getElementById("genPair").checked,
-    tgu: document.getElementById("genTGU").checked,
     swing: document.getElementById("genSwing").checked,
     cats: [...genCatsOn],
     complexEx: [...genComplexOn],
@@ -621,15 +649,20 @@ function generatePlan(){
   else                              generateInterval(cfg);
 }
 
-/* ---- Style A: Superset days (legs + upper, core finisher) ---- */
+/* Tricep accessory work — excluded from the normal draw pools and tacked on as a fixed finisher instead */
+const isTricep = ex => /^Tricep/.test(ex.name);
+const TRICEP_REPS = "8–12"; // shown on the tricep finisher slots
+
+/* ---- Style A: Superset days (legs + upper, core finisher, tricep finisher) ---- */
 function generateSuperset(cfg){
   if(cfg.cats.length === 0){ toast("Pick at least one focus"); return; }
 
   const mainCount = cfg.total - cfg.core;
   const legPool   = pool(LEG_CATS.filter(c=>genCatsOn.has(c)));
-  const upperPool = pool(UPPER_CATS.filter(c=>genCatsOn.has(c)));
-  const mainPool  = pool(cfg.cats);
+  const upperPool = pool(UPPER_CATS.filter(c=>genCatsOn.has(c))).filter(e=>!isTricep(e.ex));
+  const mainPool  = pool(cfg.cats).filter(e=>!isTricep(e.ex));
   const corePool  = pool(["Core"]);
+  const tricepPool = pool(["Push"]).filter(e=>isTricep(e.ex));
   const rounds = [];
 
   let last = null;
@@ -651,11 +684,10 @@ function generateSuperset(cfg){
   // guarantee swings show up — the foundational KB move, so give it a floor rather than leaving it to chance
   if(cfg.swing && genCatsOn.has("Power")) ensureMinSwings(rounds, 2);
 
+  // Turkish Stand Up always leads off the core finisher
   const coreQueue = [];
-  if(cfg.tgu){
-    const tgu = corePool.find(e => /turkish/i.test(e.ex.name));
-    if(tgu) coreQueue.push(tgu);
-  }
+  const tgu = corePool.find(e => /turkish/i.test(e.ex.name));
+  if(tgu) coreQueue.push(tgu);
   let cLast = null;
   for(let i=0;i<cfg.core;i++){
     const slots = [];
@@ -670,6 +702,11 @@ function generateSuperset(cfg){
     }
     cLast = slots[slots.length-1]?.ex.name;
     rounds.push({ kind:"Core", slots });
+  }
+
+  // tricep finisher — one fixed section after core listing both tricep moves, not part of the main total count
+  if(tricepPool.length){
+    rounds.push({ kind:"Tricep", slots: tricepPool });
   }
 
   renderPlan({ type:"superset", rounds });
@@ -733,12 +770,15 @@ function renderPlan(plan){
     const letters = ["A","B","C"];
     body = plan.rounds.map((r,i)=>{
       const isCore = r.kind === "Core";
+      const isTricepRound = r.kind === "Tricep";
       const rid = String(ridx++);
-      const slots = r.slots.map((sl,j)=> slotHtml({...sl, rp:sl.ex.reps}, letters[j]||"+")).join("");
-      return `<div class="round ${isCore?'core':''} ${completedRounds.has(rid)?'done':''}">
+      const slots = r.slots.map((sl,j)=> slotHtml({...sl, rp: isTricepRound ? `3 × ${TRICEP_REPS}` : sl.ex.reps}, isTricepRound ? "•" : (letters[j]||"+"))).join("");
+      const kindLabel = isCore ? 'Core finish' : isTricepRound ? 'Tricep finisher · 3 × '+TRICEP_REPS : 'Legs + Upper';
+      const roundClass = isTricepRound ? 'tricep' : isCore ? 'core' : '';
+      return `<div class="round ${roundClass} ${completedRounds.has(rid)?'done':''}">
         <div class="rhead">
           <span class="snum">${String(i+1).padStart(2,"0")}</span>
-          <span class="kind">${isCore?'Core finish':'Legs + Upper'}</span>
+          <span class="kind">${kindLabel}</span>
           ${doneBtn(rid)}
         </div>
         ${slots}
@@ -811,9 +851,12 @@ function logWholePlan(plan){
   const entries = [];
   if(plan.type === "superset"){
     plan.rounds.forEach(r=>{
-      const tag = r.kind === "Core" ? "Core finisher" : "Main set";
+      const isTri = r.kind === "Tricep";
+      const tag = r.kind === "Core" ? "Core finisher" : isTri ? "Tricep finisher" : "Main set";
       r.slots.forEach(sl=>{
-        entries.push({ ex: sl.ex.name, sets: sl.ex.sets ? String(sl.ex.sets) : "", reps: sl.ex.reps || "", wt: "", note: `${tag} — from Build` });
+        const sets = isTri ? "3" : (sl.ex.sets ? String(sl.ex.sets) : "");
+        const reps = isTri ? TRICEP_REPS : (sl.ex.reps || "");
+        entries.push({ ex: sl.ex.name, sets, reps, wt: "", note: `${tag} — from Build` });
       });
     });
   } else if(plan.type === "complex"){
@@ -836,8 +879,9 @@ function copyPlan(plan){
   let text;
   if(plan.type === "superset"){
     const lines = plan.rounds.map((r,i)=>{
-      const tag = r.kind === "Core" ? "CORE" : "MAIN";
-      const ex = r.slots.map(s=>`${s.ex.name} (${s.ex.reps})`).join("  +  ");
+      const isTri = r.kind === "Tricep";
+      const tag = r.kind === "Core" ? "CORE" : isTri ? "TRICEP" : "MAIN";
+      const ex = r.slots.map(s=>`${s.ex.name} (${isTri ? `3 × ${TRICEP_REPS}` : s.ex.reps})`).join(isTri ? "  ·  " : "  +  ");
       return `${String(i+1).padStart(2,"0")}. [${tag}] ${ex}`;
     });
     text = "TODAY'S KETTLEBELL PLAN\n" + lines.join("\n");
