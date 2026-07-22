@@ -44,6 +44,12 @@ const WORKOUTS = {
       image:"", video:"https://youtube.com/shorts/9Ark9S11uXw?si=MOEMriZiYtzrwGIC", source:{name:"Add your source site", url:"#"} },
   ],
   Pull: [
+    { name:"Pull Up", sets:5, reps:"5", rest:"90s",
+      steps:["Grab the bar with an overhand grip, hands just outside shoulder width.",
+             "Hang with arms straight, then pull your shoulder blades down and back to start the rep.",
+             "Drive your elbows down and pull until your chin clears the bar.",
+             "Lower all the way down under control to a full hang before the next rep."],
+      image:"", video:"https://youtube.com/shorts/OEXosPwzFdc?si=7RIaadDLGejgI-Yk", source:{name:"Add your source site", url:"#"} },
     { name:"Single Arm Row", sets:3, reps:"8–10 / side", rest:"60s",
       steps:["Set a kettlebell (or one in each hand) between your feet and hinge over with a flat back, knees soft.",
              "Grab the bell and brace your core — this is your gorilla-row stance.",
@@ -657,6 +663,14 @@ const TRICEP_REPS = "8–12"; // shown on the tricep finisher slots
 function generateSuperset(cfg){
   if(cfg.cats.length === 0){ toast("Pick at least one focus"); return; }
 
+  // Pull-only day: straight list of the pull work, no pairing, no core, no tricep finisher
+  if(cfg.cats.length === 1 && cfg.cats[0] === "Pull"){
+    const rounds = pool(["Pull"]).map(sl => ({ kind:"Pull", slots:[sl] }));
+    if(!rounds.length){ toast("No pull exercises"); return; }
+    renderPlan({ type:"superset", rounds });
+    return;
+  }
+
   const mainCount = cfg.total - cfg.core;
   const legPool   = pool(LEG_CATS.filter(c=>genCatsOn.has(c)));
   const upperPool = pool(UPPER_CATS.filter(c=>genCatsOn.has(c))).filter(e=>!isTricep(e.ex));
@@ -771,9 +785,16 @@ function renderPlan(plan){
     body = plan.rounds.map((r,i)=>{
       const isCore = r.kind === "Core";
       const isTricepRound = r.kind === "Tricep";
+      const isPullRound = r.kind === "Pull";
       const rid = String(ridx++);
-      const slots = r.slots.map((sl,j)=> slotHtml({...sl, rp: isTricepRound ? `3 × ${TRICEP_REPS}` : sl.ex.reps}, isTricepRound ? "•" : (letters[j]||"+"))).join("");
-      const kindLabel = isCore ? 'Core finish' : isTricepRound ? 'Tricep finisher · 3 × '+TRICEP_REPS : 'Legs + Upper';
+      const repFor = sl => isTricepRound ? `3 × ${TRICEP_REPS}`
+                         : isPullRound && sl.ex.sets ? `${sl.ex.sets} × ${sl.ex.reps}`
+                         : sl.ex.reps;
+      const slots = r.slots.map((sl,j)=> slotHtml({...sl, rp: repFor(sl)}, (isTricepRound||isPullRound) ? "•" : (letters[j]||"+"))).join("");
+      const kindLabel = isCore ? 'Core finish'
+                      : isTricepRound ? 'Tricep finisher · 3 × '+TRICEP_REPS
+                      : isPullRound ? 'Pull'
+                      : 'Legs + Upper';
       const roundClass = isTricepRound ? 'tricep' : isCore ? 'core' : '';
       return `<div class="round ${roundClass} ${completedRounds.has(rid)?'done':''}">
         <div class="rhead">
@@ -852,7 +873,7 @@ function logWholePlan(plan){
   if(plan.type === "superset"){
     plan.rounds.forEach(r=>{
       const isTri = r.kind === "Tricep";
-      const tag = r.kind === "Core" ? "Core finisher" : isTri ? "Tricep finisher" : "Main set";
+      const tag = r.kind === "Core" ? "Core finisher" : isTri ? "Tricep finisher" : r.kind === "Pull" ? "Pull day" : "Main set";
       r.slots.forEach(sl=>{
         const sets = isTri ? "3" : (sl.ex.sets ? String(sl.ex.sets) : "");
         const reps = isTri ? TRICEP_REPS : (sl.ex.reps || "");
@@ -880,8 +901,12 @@ function copyPlan(plan){
   if(plan.type === "superset"){
     const lines = plan.rounds.map((r,i)=>{
       const isTri = r.kind === "Tricep";
-      const tag = r.kind === "Core" ? "CORE" : isTri ? "TRICEP" : "MAIN";
-      const ex = r.slots.map(s=>`${s.ex.name} (${isTri ? `3 × ${TRICEP_REPS}` : s.ex.reps})`).join(isTri ? "  ·  " : "  +  ");
+      const isPull = r.kind === "Pull";
+      const tag = r.kind === "Core" ? "CORE" : isTri ? "TRICEP" : isPull ? "PULL" : "MAIN";
+      const ex = r.slots.map(s=>{
+        const rp = isTri ? `3 × ${TRICEP_REPS}` : isPull && s.ex.sets ? `${s.ex.sets} × ${s.ex.reps}` : s.ex.reps;
+        return `${s.ex.name} (${rp})`;
+      }).join(isTri ? "  ·  " : "  +  ");
       return `${String(i+1).padStart(2,"0")}. [${tag}] ${ex}`;
     });
     text = "TODAY'S KETTLEBELL PLAN\n" + lines.join("\n");
