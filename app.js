@@ -125,7 +125,7 @@ const WORKOUTS = {
              "As the bell passes chest height, punch your hand straight up toward the ceiling.",
              "Finish locked out overhead in one motion — bell settled on the back of the wrist, arm straight.",
              "Guide it back down into a swing to start the next rep. Advanced move — build up slowly."],
-      image:"", video:"https://youtu.be/Pm-b2XFeABA", source:{name:"Add your source site", url:"#"} },
+      image:"", video:"https://youtube.com/shorts/htIxMMOK5Kk?si=1lwM82d5Mdy4vL5K", source:{name:"Add your source site", url:"#"} },
     { name:"High Pull", sets:3, reps:"12–15 / side", rest:"60s",
       steps:["Start with a strong one-arm swing to build momentum.",
              "As the bell rises to chest height, drive your elbow up and back, keeping the bell close to your torso.",
@@ -152,12 +152,6 @@ const WORKOUTS = {
              "Rotate your torso to tap the bell toward the floor on one side.",
              "Rotate to the other side — control the twist, don't fling it."],
       image:"", video:"https://youtube.com/shorts/rTTBzWIsUIM", source:{name:"Add your source site", url:"#"} },
-    { name:"Around the Body", sets:3, reps:"30 sec / way", rest:"45s–1 min",
-      steps:["Stand with your feet hip-width apart for balance and support.",
-             "Keep your core tight and rigid so there are no wobbly hips.",
-             "Move the kettlebell smoothly and fluidly around your body, handing it off between your hands behind your back.",
-             "Go 30 seconds one way, then reverse direction for the next 30."],
-      image:"", video:"https://youtube.com/shorts/k3elhfyMI4k", source:{name:"Add your source site", url:"#"} },
     { name:"Halo", sets:3, reps:"8 / direction", rest:"45s",
       steps:["Hold the bell upside-down by the horns at chest height.",
              "Guide it around your head in a circle, staying close to your skull.",
@@ -492,17 +486,21 @@ function findByName(name){
   return null;
 }
 
-// force at least `minCount` Kettlebell Swing appearances across Main rounds, one per round, spread out
-function ensureMinSwings(rounds, minCount){
-  const swingHit = findByName("Kettlebell Swing");
-  if(!swingHit) return;
-  const swingCount = ()=> rounds.reduce((a,r)=>a + r.slots.filter(s=>s.ex.name==="Kettlebell Swing").length, 0);
-  for(let i=0; i<rounds.length && swingCount()<minCount; i++){
+// force at least `minCount` appearances of an exercise across Main rounds, one per round, spread out.
+// `protect` names won't be overwritten (so favored moves don't clobber each other);
+// `fallbackFirst` allows dropping into the first slot when no upper slot is free.
+function ensureMinExercise(rounds, name, minCount, {protect = [], fallbackFirst = false} = {}){
+  const hit = findByName(name);
+  if(!hit) return;
+  const count = ()=> rounds.reduce((a,r)=>a + r.slots.filter(s=>s.ex.name===name).length, 0);
+  for(let i=0; i<rounds.length && count()<minCount; i++){
     const r = rounds[i];
     if(r.kind !== "Main") continue;
-    if(r.slots.some(s=>s.ex.name==="Kettlebell Swing")) continue; // already has one, spread to a different round
-    const upperIdx = r.slots.findIndex(s=>UPPER_CATS.includes(s.cat));
-    r.slots[upperIdx !== -1 ? upperIdx : 0] = swingHit;
+    if(r.slots.some(s=>s.ex.name===name)) continue; // already has one, spread to a different round
+    let idx = r.slots.findIndex(s=>UPPER_CATS.includes(s.cat) && !protect.includes(s.ex.name));
+    if(idx === -1 && fallbackFirst && !protect.includes(r.slots[0]?.ex.name)) idx = 0;
+    if(idx === -1) continue; // nothing safe to replace in this round
+    r.slots[idx] = hit;
   }
 }
 
@@ -695,22 +693,29 @@ function generateSuperset(cfg){
     rounds.push({ kind:"Main", slots });
   }
 
-  // guarantee swings show up — the foundational KB move, so give it a floor rather than leaving it to chance
-  if(cfg.swing && genCatsOn.has("Power")) ensureMinSwings(rounds, 2);
+  // Favor a couple of Power moves rather than leaving them to chance.
+  // Snatch first (user favorite — light floor of 1), then swings, each protected from the other.
+  if(genCatsOn.has("Power")){
+    ensureMinExercise(rounds, "Snatch", 1, { protect:["Kettlebell Swing"] });
+    if(cfg.swing) ensureMinExercise(rounds, "Kettlebell Swing", 2, { protect:["Snatch"], fallbackFirst:true });
+  }
 
-  // Turkish Stand Up always leads off the core finisher
-  const coreQueue = [];
+  // Core finisher — the last three core supersets each lead with Turkish Stand Up,
+  // paired with a different core move (e.g. "Turkish + Halo", "Turkish + Plank").
   const tgu = corePool.find(e => /turkish/i.test(e.ex.name));
-  if(tgu) coreQueue.push(tgu);
+  const partnerPool = corePool.filter(e => !/turkish/i.test(e.ex.name));
+  const drawPool = partnerPool.length ? partnerPool : corePool;
+  const tguStart = Math.max(0, cfg.core - 3);
   let cLast = null;
   for(let i=0;i<cfg.core;i++){
     const slots = [];
+    const leadTGU = !!tgu && i >= tguStart;
     for(let s=0;s<cfg.per;s++){
       let pick;
-      if(coreQueue.length){ pick = coreQueue.shift(); }
+      if(s === 0 && leadTGU){ pick = tgu; }
       else {
         const avoid = slots.length ? slots[slots.length-1].ex.name : cLast;
-        pick = draw(corePool, avoid);
+        pick = draw(drawPool, avoid);
       }
       slots.push(pick);
     }
